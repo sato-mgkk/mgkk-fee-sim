@@ -427,7 +427,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
 
       <div class="opts ik-only" id="a2-opts">
         <label class="opt" id="a2-wrap"><input type="checkbox" id="o_a2"><span class="otxt">来日前A2（N4相当）取得保証<small>来日前に日本語N4相当まで勉強してもらいます。入国後の講習が短くなり、働き始めてからのA2目標講習も不要になります（入国時に1回だけ）。</small></span><span class="price">60,000円/人</span></label>
-        <label class="opt" id="once-opts"><input type="checkbox" id="o_a2koshu"><span class="otxt">A2目標講習<small>日本語A2（N4相当）に合格していない方が、働き始めてから受ける100時間の講習です（他社合同オンライン・1回だけ）。</small></span><span class="price">約10〜20万円/人</span></label>
+        <label class="opt" id="once-opts"><input type="checkbox" id="o_a2koshu"><span class="otxt">A2目標講習<small>日本語A2（N4相当）に合格していない方が、働き始めてから受ける100時間の講習です（他社合同オンライン・1回だけ）。</small></span><span class="price">60,000円/人<small>＋教科書代</small></span></label>
       </div>
 
       <div class="step-h no-print" id="result-anchor"><span class="step-no">4</span>金額の目安</div>
@@ -758,7 +758,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
         <caption>就労開始後の「A2目標講習（100時間）」の費用相場（1人あたり）　※A2（N4相当）に合格済みなら提供義務は免除</caption>
         <thead><tr><th>受講スタイル</th><th class="n">100時間 総額／人</th><th>特徴</th></tr></thead>
         <tbody>
-          <tr class="em"><td>他社合同・大人数グループ（オンライン）</td><td class="n">約10〜20万円</td><td>最安。ライブ要件（最大20人）をクリア</td></tr>
+          <tr class="em"><td>他社合同グループ（オンライン）</td><td class="n">60,000円＋教科書代</td><td>講習施設の料金表による（税別）。ライブ要件（最大20人）をクリア</td></tr>
           <tr><td>自社専用グループ（オンライン／講師派遣）</td><td class="n">5人で1人 約10〜20万円</td><td>1クラス50〜100万円を人数割</td></tr>
           <tr><td>完全マンツーマン（オンライン）</td><td class="n">約30〜60万円</td><td>効果は高いが高額</td></tr>
         </tbody>
@@ -766,7 +766,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
     </div>
     <p class="note-inline">別途、初期費用（入学金・システム利用料）1〜3万円程度、指定教材費 数千円。外部委託の目安は月2〜5万円・年24〜60万円。相場の目安で、実費は委託先により異なります。</p>
     <div class="callout" style="margin-top:12px">
-      <b>来日前A2（N4相当）取得保証（60,000円／人・任意）：</b>育成就労は3年満了後、特定技能へ切り替えるにはA2（N4相当）が必要です。来日前にA2を取得しておくと、①入国後講習が短くなり（Aパターン320時間→Bパターン最短110時間）、②就労開始後のA2目標講習（100時間）の提供義務も不要になり、従来の実習生制度と同じ感覚でスムーズに特定技能へ切り替えられます。結果として16〜70万円程度の費用軽減が見込めます（目安）。以上を踏まえ、ご選択ください。
+      <b>来日前A2（N4相当）取得保証（60,000円／人・任意）：</b>育成就労は3年満了後、特定技能へ切り替えるにはA2（N4相当）が必要です。来日前にA2を取得しておくと、①入国後講習が短くなり（Aパターン320時間→Bパターン最短110時間）、②就労開始後のA2目標講習（100時間）の提供義務も不要になり、従来の実習生制度と同じ感覚でスムーズに特定技能へ切り替えられます。結果として、Aパターンと比べて1名あたり14〜16万円程度の費用軽減が見込めます（目安）。以上を踏まえ、ご選択ください。
     </div>
     </div>
   </details>
@@ -825,7 +825,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
   var SYS=10000, SOFT=5000, KYUYO_BASE=3000, KYUYO_PER=1000, TOKUTEI_RATE=30000, OKURI=5000;
   // 入国時の初期費用（1名あたり。[下限, 上限]）
   var PRE=15000, POST={A:[280000,320000], B:[140000,160000]}, AIR=[140000,140000], TRAVEL=30000, INS=[20000,33000], NINTEI=6100,
-      GYOSEI=[55000,200000], A2KOSHU=[100000,200000], A2HOSHO=60000;
+      GYOSEI=[55000,200000], A2KOSHU=[60000,60000], A2HOSHO=60000;
   // 特定技能の支援：一括契約（全部委託・1名・月）と、自社支援の会社向けの単発スポット（回・件ごと、月額には足さない）は別メニュー
   // [業務, 単価, 単位, 補足]
   var SHIEN_PKG=30000, SPOT=[
@@ -942,7 +942,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
   // 一時金オプション（入国諸費用とは別・必要な時だけ）
   function onceRows(s){
     var r=[];
-    if(s.a2koshu) r.push(['A2目標講習（就労開始後100時間・他社合同オンライン／育成就労'+s.ik+'名）', '約10〜20万円/人', A2KOSHU[0]*s.ik, A2KOSHU[1]*s.ik, true]);
+    if(s.a2koshu) r.push(['A2目標講習（就労開始後100時間・他社合同オンライン／育成就労'+s.ik+'名）', '60,000円/人（教科書代別途）', A2KOSHU[0]*s.ik, A2KOSHU[1]*s.ik, true]);
     return sum(r);
   }
 
@@ -1100,12 +1100,12 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
     h+='<tr><td>来日前A2（N4相当）取得保証（任意）</td><td>—</td><td>—</td><td>'+fmt(A2HOSHO)+'</td></tr>';
     h+='<tr class="sum"><td>1名あたり 合計（入国時）</td>'+PATS.map(function(p){ return '<td>'+rng(p.lo,p.hi)+'</td>'; }).join('')+'</tr>';
     if(s.ny>1) h+='<tr class="sum"><td>新規入国 '+s.ny+'名 合計（入国時）</td>'+PATS.map(function(p){ return '<td>'+rng(p.lo*s.ny,p.hi*s.ny)+'</td>'; }).join('')+'</tr>';
-    // 働き始めてからのA2目標講習まで含めると、B＋（来日前A2取得保証）が一番安くなる
+    // A2目標講習(6万)とA2取得保証(6万)が同額なので、BとB＋の総額は同じ。B＋は講習の手間が省ける分おすすめ
     var ko=PATS.map(function(p,i){ return i===2?[0,0]:A2KOSHU; });
-    h+='<tr><td>【入国後】A2目標講習（A2未合格の場合・就労開始後100時間）</td>'+ko.map(function(k,i){ return '<td>'+(i===2?'不要（0円）':rng(k[0],k[1]))+'</td>'; }).join('')+'</tr>';
-    h+='<tr class="sum best"><td>A2目標講習まで含めた 1名あたりの総額</td>'+PATS.map(function(p,i){ return '<td>'+rng(p.lo+ko[i][0],p.hi+ko[i][1])+(i===2?'<br><small>いちばんお得</small>':'')+'</td>'; }).join('')+'</tr>';
+    h+='<tr><td>【入国後】A2目標講習（A2未合格の場合・就労開始後100時間・教科書代別途）</td>'+ko.map(function(k,i){ return '<td>'+(i===2?'不要（0円）':rng(k[0],k[1]))+'</td>'; }).join('')+'</tr>';
+    h+='<tr class="sum best"><td>A2目標講習まで含めた 1名あたりの総額</td>'+PATS.map(function(p,i){ return '<td>'+rng(p.lo+ko[i][0],p.hi+ko[i][1])+(i===2?'<br><small>おすすめ</small>':'')+'</td>'; }).join('')+'</tr>';
     $('est-init').innerHTML=h;
-    $('est-iref').innerHTML = '<span style="font-weight:700">来日前A2取得保証（B＋）は入国時に6万円多くかかりますが、働き始めてからのA2目標講習（約10〜20万円）が不要になるため、総額ではいちばんお得です。</span><br>Aパターン：入国後講習320時間以上（入国前160時間で160時間に短縮）／Bパターン：220時間以上（入国前110時間で110時間に短縮）。<br>来日前A2取得保証を選ぶと、就労開始後のA2目標講習（約10〜20万円/人・オプション）が不要になります。'
+    $('est-iref').innerHTML = '<span style="font-weight:700">来日前A2取得保証（B＋）は入国時に6万円多くかかりますが、働き始めてからのA2目標講習（6万円＋教科書代）が不要になるため、総額はBと同じかそれ以下で、働きながら100時間の講習を受ける手間も省けます。</span><br>Aパターン：入国後講習320時間以上（入国前160時間で160時間に短縮）／Bパターン：220時間以上（入国前110時間で110時間に短縮）。<br>来日前A2取得保証を選ぶと、就労開始後のA2目標講習（6万円/人＋教科書代・オプション）が不要になります。'
       + (s.ny>0 ? '' : '<br>※ 新規入国の人数を入力してから印刷すると、人数分の合計も表示されます。');
 
     // F. one-time options
