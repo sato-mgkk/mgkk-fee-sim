@@ -440,6 +440,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
           <div style="text-align:right">
             <div class="rlabel">1人あたり</div>
             <div class="num" style="font-size:1.3rem;font-weight:700" id="perhead">¥0</div>
+            <div class="rlabel" style="font-size:.72rem">（システム管理料を除く）</div>
           </div>
         </div>
         <div class="breakdown" id="breakdown"></div>
@@ -981,7 +982,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
       $('total').textContent='¥0'; $('perhead').textContent='¥0';
       bd.innerHTML='<div class="row"><span>'+(s.mode==='tk'?'特定技能の':'育成就労の')+'人数を入力すると自動計算されます。</span></div>';
     } else {
-      $('total').textContent=fmt(m.total); $('perhead').textContent=fmt(m.total/c);
+      $('total').textContent=fmt(m.total); $('perhead').textContent=fmt(Math.floor((m.total-SYS)/c));
       if(s.mode==='tk'){
         if(s.plan==='pkg') line(bd,'支援委託費・一括契約（特定技能 '+c+'名 × '+fmt(SHIEN_PKG)+'）', fmt(m.kanri));
         else { line(bd,'支援委託費（単発スポットのため毎月はかかりません）', fmt(0)); bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>頼んだ時だけ1回・1件ごとに15,000〜30,000円かかります（下の一覧）</span></div>'); }
@@ -991,7 +992,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
         // 次の人数帯まであと何名かを案内（人数が増えるほど単価が下がる）
         for(var nx=s.n+1; nx<=16; nx++){ if(ikuseiRate(nx)<m.rate){ bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>あと'+(nx-s.n)+'名増えると（特定技能・技能実習・特定活動の方も数えます）、育成就労の単価が1名'+fmt(ikuseiRate(nx))+'に下がります</span></div>'); break; } }
       }
-      line(bd,'システム管理料', fmt(SYS));
+      line(bd,'システム管理料（1社につき）', fmt(SYS));
       if(s.mode!=='tk') line(bd,'送り出し機関 管理費（5,000×'+c+'名）', fmt(OKURI*c));
       if(s.soft) line(bd,'リモートコントロールサポート料（5,000×'+c+'名）', fmt(SOFT*c), true);
       if(s.kyuyo) line(bd,'給与計算サポート（基本3,000＋1,000×'+c+'名）', fmt(KYUYO_BASE+KYUYO_PER*c), true);
