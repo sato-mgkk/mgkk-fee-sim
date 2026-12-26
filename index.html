@@ -439,6 +439,10 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
           </div>
         </div>
         <div class="breakdown" id="breakdown"></div>
+        <div id="company-box" hidden>
+          <div class="rlabel" style="margin-top:22px">1社あたりの費用（月額・税別）</div>
+          <div class="breakdown" id="company-bd"></div>
+        </div>
         <p class="note-inline tk-only">※ <span class="tk-only">育成就労と同じ会社でご契約の場合、システム管理料は1社につき1回です。</span></p>
         <p class="sim-guide tk-only" style="margin-top:12px">海外から来日する方は、このほかに<b>航空券（往復：片道7万円×2＝14万円/人・実費目安）</b>がかかります。</p>
         <div class="breakdown" id="extra"></div>
@@ -977,6 +981,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
     $('mini-lbl').textContent=tk?'支援委託費（1名・月額）':'監理費（1名・月額）';
     $('mini-total').textContent=mainVal; miniOn=c>0; updMini();
     var bd=$('breakdown'), ex=$('extra'), ib=$('ibreakdown');
+    var cb=$('company-bd'); cb.innerHTML='';
     bd.innerHTML=''; ex.innerHTML=''; ib.innerHTML='';
     if(c<=0){
       bd.innerHTML='<div class="row"><span>'+(tk?'特定技能の':'育成就労の')+'人数を入力すると自動計算されます。</span></div>';
@@ -987,12 +992,15 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
         // 次の人数帯まであと何名かを案内（人数が増えるほど単価が下がる）
         for(var nx=s.n+1; nx<=16; nx++){ if(ikuseiRate(nx)<m.rate){ bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>あと'+(nx-s.n)+'名増えると（特定技能・技能実習・特定活動の方も数えます）、育成就労の単価が1名'+fmt(ikuseiRate(nx))+'に下がります</span></div>'); break; } }
       }
-      bd.insertAdjacentHTML('beforeend','<div class="row sub"><span>このほかに毎月かかるもの</span><span></span></div>');
-      line(bd,'システム管理料（1社につき）', fmt(SYS)+'/月', true);
-      if(!tk) line(bd,'送り出し機関 管理費（1名あたり）', fmt(OKURI)+'/月', true);
-      if(s.soft) line(bd,'リモートコントロールサポート料（1名あたり）', fmt(SOFT)+'/月', true);
-      if(s.kyuyo) line(bd,'給与計算サポート（基本＋1名あたり）', fmt(KYUYO_BASE)+'＋'+fmt(KYUYO_PER)+'/月', true);
+      // 1名あたりの費用と1社あたりの費用は別の枠に分ける（ゆたかさん指示）
+      if(!tk||s.soft||s.kyuyo) bd.insertAdjacentHTML('beforeend','<div class="rlabel" style="margin-top:10px">'+(tk?'支援委託費':'監理費')+'のほかに1名あたりかかる費用（月額）</div>');
+      if(!tk) line(bd,'送り出し機関 管理費', fmt(OKURI), true);
+      if(s.soft) line(bd,'リモートコントロールサポート料', fmt(SOFT), true);
+      if(s.kyuyo) line(bd,'給与計算サポート', fmt(KYUYO_PER), true);
+      line(cb,'システム管理料', fmt(SYS), true);
+      if(s.kyuyo) line(cb,'給与計算サポート（基本料）', fmt(KYUYO_BASE), true);
     }
+    $('company-box').hidden=c<=0;
     var on=onceRows(s); if(s.mode==='tk') on=sum([]);
     on.rows.forEach(function(x){ line(ex,'一時金：'+x[0], rng(x[2],x[3])); });
 
