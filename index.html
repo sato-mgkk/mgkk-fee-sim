@@ -434,17 +434,12 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
       <div class="result">
         <div class="total">
           <div>
-            <div class="rlabel">毎月の費用（概算・税別）</div>
+            <div class="rlabel" id="main-lbl">監理費（育成就労 1名あたり・月額・税別）</div>
             <div class="big num" id="total">¥0</div>
-          </div>
-          <div style="text-align:right">
-            <div class="rlabel">1人あたり</div>
-            <div class="num" style="font-size:1.3rem;font-weight:700" id="perhead">¥0</div>
-            <div class="rlabel" style="font-size:.72rem">（システム管理料を除く）</div>
           </div>
         </div>
         <div class="breakdown" id="breakdown"></div>
-        <p class="note-inline">※ システム管理料10,000円/社<span class="ik-only">と送り出し機関 管理費5,000円/人</span>は常に含みます。<span class="tk-only">育成就労と同じ会社でご契約の場合、システム管理料は1社につき1回です。</span></p>
+        <p class="note-inline tk-only">※ <span class="tk-only">育成就労と同じ会社でご契約の場合、システム管理料は1社につき1回です。</span></p>
         <p class="sim-guide tk-only" style="margin-top:12px">海外から来日する方は、このほかに<b>航空券（往復：片道7万円×2＝14万円/人・実費目安）</b>がかかります。</p>
         <div class="breakdown" id="extra"></div>
       </div>
@@ -815,7 +810,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
 
 </div>
 
-<a class="minibar" id="minibar" href="#result-anchor" hidden><span class="mini-lbl">毎月の費用（目安）</span><b class="num" id="mini-total">¥0</b><span class="mini-go">金額を見る ↓</span></a>
+<a class="minibar" id="minibar" href="#result-anchor" hidden><span class="mini-lbl" id="mini-lbl">監理費（1名・月額）</span><b class="num" id="mini-total">¥0</b><span class="mini-go">金額を見る ↓</span></a>
 
 <script>
 (function(){
@@ -974,28 +969,29 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
   function calc(){
     var s=state(), m=monthly(s);
     $('print-msg').hidden=true;
-    $('mini-total').textContent=fmt(m.total); miniOn=m.cnt>0; updMini();
+    var c=m.cnt, tk=s.mode==='tk', spot=tk&&s.plan!=='pkg';
+    // 大きく出すのは1名あたりの監理費（特定技能は支援委託費）。合計は出さない
+    var mainLbl=tk?(spot?'支援委託費（単発スポット）':'支援委託費（一括契約 1名あたり・月額・税別）'):'監理費（育成就労 1名あたり・月額・税別）';
+    var mainVal=c<=0?'¥0':(spot?'ご依頼の都度':fmt(tk?SHIEN_PKG:m.rate));
+    $('main-lbl').textContent=mainLbl; $('total').textContent=mainVal;
+    $('mini-lbl').textContent=tk?'支援委託費（1名・月額）':'監理費（1名・月額）';
+    $('mini-total').textContent=mainVal; miniOn=c>0; updMini();
     var bd=$('breakdown'), ex=$('extra'), ib=$('ibreakdown');
     bd.innerHTML=''; ex.innerHTML=''; ib.innerHTML='';
-    var c=m.cnt;
     if(c<=0){
-      $('total').textContent='¥0'; $('perhead').textContent='¥0';
-      bd.innerHTML='<div class="row"><span>'+(s.mode==='tk'?'特定技能の':'育成就労の')+'人数を入力すると自動計算されます。</span></div>';
+      bd.innerHTML='<div class="row"><span>'+(tk?'特定技能の':'育成就労の')+'人数を入力すると自動計算されます。</span></div>';
     } else {
-      $('total').textContent=fmt(m.total); $('perhead').textContent=fmt(Math.floor((m.total-SYS)/c));
-      if(s.mode==='tk'){
-        if(s.plan==='pkg') line(bd,'支援委託費・一括契約（特定技能 '+c+'名 × '+fmt(SHIEN_PKG)+'）', fmt(m.kanri));
-        else { line(bd,'支援委託費（単発スポットのため毎月はかかりません）', fmt(0)); bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>頼んだ時だけ1回・1件ごとに15,000〜30,000円かかります（下の一覧）</span></div>'); }
-      } else {
-        line(bd,'監理費（育成就労 '+c+'名 × '+fmt(m.rate)+'）', fmt(m.kanri));
+      if(spot) bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>頼んだ時だけ1回・1件ごとに15,000〜30,000円かかります（下の一覧）</span></div>');
+      if(!tk){
         if(s.oth>0) bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>この単価は、今いる特定技能・技能実習・特定活動の方'+s.oth+'名も数えた'+s.n+'名の単価です。今いる方の料金は変わりません</span></div>');
         // 次の人数帯まであと何名かを案内（人数が増えるほど単価が下がる）
         for(var nx=s.n+1; nx<=16; nx++){ if(ikuseiRate(nx)<m.rate){ bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>あと'+(nx-s.n)+'名増えると（特定技能・技能実習・特定活動の方も数えます）、育成就労の単価が1名'+fmt(ikuseiRate(nx))+'に下がります</span></div>'); break; } }
       }
-      line(bd,'システム管理料（1社につき）', fmt(SYS));
-      if(s.mode!=='tk') line(bd,'送り出し機関 管理費（5,000×'+c+'名）', fmt(OKURI*c));
-      if(s.soft) line(bd,'リモートコントロールサポート料（5,000×'+c+'名）', fmt(SOFT*c), true);
-      if(s.kyuyo) line(bd,'給与計算サポート（基本3,000＋1,000×'+c+'名）', fmt(KYUYO_BASE+KYUYO_PER*c), true);
+      bd.insertAdjacentHTML('beforeend','<div class="row sub"><span>このほかに毎月かかるもの</span><span></span></div>');
+      line(bd,'システム管理料（1社につき）', fmt(SYS)+'/月', true);
+      if(!tk) line(bd,'送り出し機関 管理費（1名あたり）', fmt(OKURI)+'/月', true);
+      if(s.soft) line(bd,'リモートコントロールサポート料（1名あたり）', fmt(SOFT)+'/月', true);
+      if(s.kyuyo) line(bd,'給与計算サポート（基本＋1名あたり）', fmt(KYUYO_BASE)+'＋'+fmt(KYUYO_PER)+'/月', true);
     }
     var on=onceRows(s); if(s.mode==='tk') on=sum([]);
     on.rows.forEach(function(x){ line(ex,'一時金：'+x[0], rng(x[2],x[3])); });
