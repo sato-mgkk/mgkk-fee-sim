@@ -434,7 +434,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
       <div class="result">
         <div class="total">
           <div>
-            <div class="rlabel" id="main-lbl">監理費（育成就労 1名あたり・月額・税別）</div>
+            <div class="rlabel" id="main-lbl">育成就労 1名あたりの月額（組合管理費＋送り出し管理費・税別）</div>
             <div class="big num" id="total">¥0</div>
           </div>
         </div>
@@ -814,7 +814,7 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
 
 </div>
 
-<a class="minibar" id="minibar" href="#result-anchor" hidden><span class="mini-lbl" id="mini-lbl">監理費（1名・月額）</span><b class="num" id="mini-total">¥0</b><span class="mini-go">金額を見る ↓</span></a>
+<a class="minibar" id="minibar" href="#result-anchor" hidden><span class="mini-lbl" id="mini-lbl">1名あたりの月額</span><b class="num" id="mini-total">¥0</b><span class="mini-go">金額を見る ↓</span></a>
 
 <script>
 (function(){
@@ -975,10 +975,10 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
     $('print-msg').hidden=true;
     var c=m.cnt, tk=s.mode==='tk', spot=tk&&s.plan!=='pkg';
     // 大きく出すのは1名あたりの監理費（特定技能は支援委託費）。合計は出さない
-    var mainLbl=tk?(spot?'支援委託費（単発スポット）':'支援委託費（一括契約 1名あたり・月額・税別）'):'監理費（育成就労 1名あたり・月額・税別）';
-    var mainVal=c<=0?'¥0':(spot?'ご依頼の都度':fmt(tk?SHIEN_PKG:m.rate));
+    var mainLbl=tk?(spot?'支援委託費（単発スポット）':'支援委託費（一括契約 1名あたり・月額・税別）'):'育成就労 1名あたりの月額（組合管理費＋送り出し管理費・税別）';
+    var mainVal=c<=0?'¥0':(spot?'ご依頼の都度':fmt(tk?SHIEN_PKG:m.rate+OKURI));
     $('main-lbl').textContent=mainLbl; $('total').textContent=mainVal;
-    $('mini-lbl').textContent=tk?'支援委託費（1名・月額）':'監理費（1名・月額）';
+    $('mini-lbl').textContent=tk?'支援委託費（1名・月額）':'1名あたりの月額';
     $('mini-total').textContent=mainVal; miniOn=c>0; updMini();
     var bd=$('breakdown'), ex=$('extra'), ib=$('ibreakdown');
     var cb=$('company-bd'); cb.innerHTML='';
@@ -988,13 +988,16 @@ body[data-mode="tk"] .ik-only,body:not([data-mode="tk"]) .tk-only{display:none !
     } else {
       if(spot) bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>頼んだ時だけ1回・1件ごとに15,000〜30,000円かかります（下の一覧）</span></div>');
       if(!tk){
-        if(s.oth>0) bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>この単価は、今いる特定技能・技能実習・特定活動の方'+s.oth+'名も数えた'+s.n+'名の単価です。今いる方の料金は変わりません</span></div>');
+        // 大きい金額の内訳（二重にかからないことが分かるように）
+        bd.insertAdjacentHTML('beforeend','<div class="rlabel" style="margin-top:4px">上の金額の内訳</div>');
+        line(bd,'組合管理費', fmt(m.rate), true);
+        line(bd,'送り出し管理費', fmt(OKURI), true);
+        if(s.oth>0) bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>組合管理費の単価は、今いる特定技能・技能実習・特定活動の方'+s.oth+'名も数えた'+s.n+'名の単価です。今いる方の料金は変わりません</span></div>');
         // 次の人数帯まであと何名かを案内（人数が増えるほど単価が下がる）
-        for(var nx=s.n+1; nx<=16; nx++){ if(ikuseiRate(nx)<m.rate){ bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>あと'+(nx-s.n)+'名増えると（特定技能・技能実習・特定活動の方も数えます）、育成就労の単価が1名'+fmt(ikuseiRate(nx))+'に下がります</span></div>'); break; } }
+        for(var nx=s.n+1; nx<=16; nx++){ if(ikuseiRate(nx)<m.rate){ bd.insertAdjacentHTML('beforeend','<div class="row tierhint"><span>あと'+(nx-s.n)+'名増えると（特定技能・技能実習・特定活動の方も数えます）、組合管理費の単価が1名'+fmt(ikuseiRate(nx))+'に下がります</span></div>'); break; } }
       }
       // 1名あたりの費用と1社あたりの費用は別の枠に分ける（ゆたかさん指示）
-      if(!tk||s.soft||s.kyuyo) bd.insertAdjacentHTML('beforeend','<div class="rlabel" style="margin-top:10px">'+(tk?'支援委託費':'監理費')+'のほかに1名あたりかかる費用（月額）</div>');
-      if(!tk) line(bd,'送り出し機関 管理費', fmt(OKURI), true);
+      if(s.soft||s.kyuyo) bd.insertAdjacentHTML('beforeend','<div class="rlabel" style="margin-top:10px">オプション（1名あたり・月額）</div>');
       if(s.soft) line(bd,'リモートコントロールサポート料', fmt(SOFT), true);
       if(s.kyuyo) line(bd,'給与計算サポート', fmt(KYUYO_PER), true);
       line(cb,'システム管理料', fmt(SYS), true);
